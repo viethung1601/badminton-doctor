@@ -3,9 +3,11 @@
 An LLM agent that recommends badminton rackets and shoes from a curated catalog and
 answers equipment questions from a small knowledge base.
 
-*Preview of Badminton Doctor
+### Preview of Badminton Doctor 
+https://youtu.be/dQtJtMbBRU0
 
-![General about Badminton Doctor](docs/Badminton%20Doctor%20-%20your%20best%20friend%20for%20every%20aspect%20of%20badminton%20-%20Google%20Chrome%202026-11-18%2023-07-01.mp4)
+### Preview of Ask-Expert
+https://youtu.be/QQiiuX2gvJg
 
 *Preview of Ask-Expert 
 
