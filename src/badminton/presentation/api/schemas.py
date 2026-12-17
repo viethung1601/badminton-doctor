@@ -17,3 +17,13 @@ class ExpertIn(BaseModel):
     question: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
     discord_id: str = Field(min_length=1, max_length=40)
     session_id: str | None = None
+
+class MessageOut(BaseModel):
+    role: str
+    text: str
+
+class HistoryOut(BaseModel):
+    session_id: str
+    turns: int
+    messages: list[MessageOut]
+

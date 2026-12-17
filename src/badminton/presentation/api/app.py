@@ -12,7 +12,7 @@ from badminton.domain.contracts import (
 )
 from badminton.presentation.agent import chat_turn
 from badminton.presentation.api import expert, sessions
-from badminton.presentation.api.schemas import ChatIn, ChatOut, ExpertIn
+from badminton.presentation.api.schemas import ChatIn, ChatOut, ExpertIn, HistoryOut
 
 load_dotenv(ROOT / ".env")
 
@@ -25,6 +25,31 @@ def _enum(col: str, vals: list[str], allowed: dict) -> list[str]:
         raise HTTPException(status_code=422, detail=f"Invalid {col}: {bad}")
     return vals
 
+from badminton.presentation.api.schemas import ChatIn, ChatOut, ExpertIn, HistoryOut
+
+def _visible(messages: list) -> list[dict]:
+    """Keep only what the user saw: their texts and the assistant's text blocks."""
+    out = []
+    for m in messages:
+        content = m["content"]
+        if m["role"] == "user" and isinstance(content, str):
+            out.append({"role": "user", "text": content})
+        elif m["role"] == "assistant":
+            text = "".join(b.text for b in content if b.type == "text")
+            if text:
+                out.append({"role": "assistant", "text": text})
+    return out
+
+
+@app.get("/chat", response_model=HistoryOut)
+def chat_history(session_id: str = Query(..., min_length=1, max_length=64)):
+    session = sessions.find(session_id)
+    if session is None:
+        raise HTTPException(
+            status_code=404, detail="Session not found or expired.")
+    with session.lock:
+        return HistoryOut(session_id=session_id, turns=session.turns,
+                          messages=_visible(session.messages))
 
 @app.get("/health")
 def health():
